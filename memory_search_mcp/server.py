@@ -536,7 +536,7 @@ def search_knowledge(query: str, limit: int = 10, min_confidence: float = 0.0, a
         })
         db.execute(
             "UPDATE knowledge SET access_count = access_count + 1 WHERE id = ?",
-            (row["id"]))
+            (row["id"],))
 
     db.commit()
     db.close()
@@ -603,7 +603,7 @@ def list_memories(limit: int = 50, memory_type: str | None = None,
             (memory_type, limit)).fetchall()
     else:
         rows = db.execute(
-            f"SELECT * FROM memories ORDER BY {sort_by} DESC LIMIT ?", (limit)).fetchall()
+            f"SELECT * FROM memories ORDER BY {sort_by} DESC LIMIT ?", (limit,)).fetchall()
 
     memories = []
     for row in rows:
@@ -751,7 +751,7 @@ def get_temporal_chain(episode_id: str, direction: str = "forward", max_steps: i
 
     db = _get_db()
     # Get the anchor memory
-    anchor = db.execute("SELECT * FROM memories WHERE id = ?", (episode_id)).fetchone()
+    anchor = db.execute("SELECT * FROM memories WHERE id = ?", (episode_id,)).fetchone()
     if not anchor:
         db.close()
         return {"error": f"Episode {episode_id} not found"}
@@ -875,7 +875,7 @@ def consolidate_memories(older_than_days: int = 30, min_access: int = 0, api_key
 
 
 @mcp.tool()
-def semantic_search(query: str, top_k: int = 5, api_key: str = "") -> str:
+def semantic_search(query: str, top_k: int = 5, api_key: str = "") -> dict:
     """Semantic search using TF-IDF cosine similarity (no external deps).
 
     Behavior:
